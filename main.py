@@ -6,7 +6,9 @@ import psycopg
 from dotenv import load_dotenv
 from google import genai
 from google.genai.types import EmbedContentConfig
+from langchain.agents import create_agent
 from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.tools import tool
 from langchain_google_genai import ChatGoogleGenerativeAI
 from pgvector import Vector
 from pgvector.psycopg import register_vector
@@ -109,6 +111,12 @@ def answer(query: str, llm: ChatGoogleGenerativeAI):
     return chain.invoke({"context": context, "query": query}).text
 
 
+@tool
+def search_base(query: str):
+    """Ищет дополнительный контекст о проекте, исходя из запроса"""
+    return get_context(query)
+
+
 def main():
     if "index" in sys.argv:
         index_documents()
@@ -125,6 +133,16 @@ def main():
                 print(f"ID: {id} | Distance: {distance:.4f}")
                 print(content)
                 print("------------------")
+        elif "agent" in sys.argv:
+            agent = create_agent(
+                model=llm,
+                tools=[search_base],
+                system_prompt=SYSTEM_PROMPT
+                + "Перед ответом о проекте найди дополнительную информацию через search_base",
+            )
+            result = agent.invoke({"messages": [{"role": "user", "content": query}]})
+            final_message = result["messages"][-1]
+            print(final_message.content)
         else:
             print(answer(query=query, llm=llm))
 
