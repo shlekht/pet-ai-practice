@@ -8,6 +8,9 @@ from app.services.knowledge import get_context
 def answer(session, query: str, llm: BaseChatModel):
     context = get_context(session, query)
 
+    if not context:
+        return "В базе знаний нет информации для ответа."
+
     prompt = ChatPromptTemplate.from_messages(
         [("system", SYSTEM_PROMPT), ("human", f"Контекст: {context}. Вопрос: {query}")]
     )

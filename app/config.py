@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     CHAT_MODEL_PROVIDER: str
     EMBEDDING_MODEL: str 
     EMBEDDING_DIMENSIONS: int
+    MAX_DISTANCE: float
 
     model_config = SettingsConfigDict(env_file=BASE_DIR / ".env")
 
