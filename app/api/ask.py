@@ -36,4 +36,4 @@ def ask_agent(payload: AgentRequest, llm: Annotated[BaseChatModel, Depends(get_l
         config={"configurable": {"thread_id": payload.thread_id}},
     )
 
-    return ChatResponse(answer=results["messages"][-1].text)
+    return results["structured_response"]

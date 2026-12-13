@@ -4,7 +4,7 @@ from app.repositories.chunks import search_chunks
 
 
 def search(session, query: str, top_k: int = 3):
-    vector = embed([query], task_type=EmbeddingTaskType.RETRIEVAL_DOCUMENT)[0]
+    vector = embed([query], task_type=EmbeddingTaskType.RETRIEVAL_QUERY)[0]
     return search_chunks(session, vector, top_k=top_k)
 
 
